@@ -1,4 +1,28 @@
 # ============================================================
+# profile 分流
+# ------------------------------------------------------------
+# base    —— 默认。命令行环境：shell、git、yazi、编辑器等
+# desktop —— base + 图形环境：niri、DMS、输入法、终端、字体等
+# 用 chezmoi init 时的 promptString 选择，写入
+# ~/.config/chezmoi/chezmoi.toml 的 [data].profile
+# ============================================================
+{{ if ne (get . "profile") "desktop" }}
+.config/niri/
+.config/dms/
+.config/kitty/
+.config/mako/
+.config/fcitx5/
+.config/gtk-3.0/
+.config/fontconfig/
+.config/mpv/
+.config/chrome-flags.conf
+.config/electron-flags.conf
+.config/systemd/user/niri.service.wants/
+.gtkrc-2.0
+.Xresources
+{{ end }}
+
+# ============================================================
 # 运行时数据 / 缓存
 # ============================================================
 .cache/
