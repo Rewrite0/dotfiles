@@ -4,9 +4,12 @@ wqy-zenhei
 ttf-firacode-nerd
 
 # dm
-lightdm 
-lightdm-gtk-greeter 
+lightdm
+lightdm-gtk-greeter
 lightdm-gtk-greeter-settings
+
+# polkit agent（提供 plasma-polkit-agent.service，DMS/niri 会话依赖）
+polkit-kde-agent
 
 # desktop
 niri
@@ -58,3 +61,6 @@ termscp
 # dev
 nodejs
 pnpm
+# 构建 AUR 包（paru）所需
+git
+base-devel

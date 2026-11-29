@@ -1,0 +1,12 @@
+[Unit]
+Description=set locale for graphical Niri session
+Before=niri.service
+DefaultDependencies=no
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl --user set-environment LANG=zh_CN.UTF-8 LANGUAGE=zh_CN.UTF-8
+RemainAfterExit=yes
+
+[Install]
+WantedBy=niri.service
