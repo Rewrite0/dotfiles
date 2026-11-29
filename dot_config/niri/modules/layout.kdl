@@ -1,0 +1,73 @@
+// ============================================================
+// 布局与动画
+// ============================================================
+
+layout {
+    // 窗口间隙
+    gaps 10
+
+    // 切换焦点时何时把列居中，可选值：
+    // - "never"   默认行为，聚焦屏幕外的列时它仍贴着屏幕左/右边缘
+    // - "always"  被聚焦的列总是居中
+    // - "on-overflow"  当被聚焦的列无法和前一个聚焦的列同时显示时才居中
+    center-focused-column "never"
+
+    // 设置 switch-preset-column-width 操作 (Mod+R) 之间循环切换的宽度。
+    preset-column-widths {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+
+        // fixed 以逻辑像素为单位指定精确宽度
+        // fixed 1920
+    }
+
+    // 新窗口默认宽度
+    default-column-width { proportion 0.33333; }
+
+    // 设置 switch-preset-window-height 操作（Mod+Shift+R）之间循环切换的高度。
+    preset-window-heights {
+        proportion 0.33333
+        proportion 0.5
+        proportion 0.66667
+        // fixed 720
+    }
+
+
+    // 焦点环（围绕当前聚焦窗口的提示框）
+    focus-ring {
+        // off
+
+        width 4
+
+        active-color "#7fc8ff"
+        inactive-color "#505050"
+    }
+
+    // 窗口边框
+    border {
+        off
+
+        width 4
+
+        active-color "#ffc87f"
+        inactive-color "#505050"
+    }
+
+    // 为其他层（如顶栏、壁纸）预留的边距
+    struts {
+        // left 30
+        // right 30
+        // top 64
+        // bottom 64
+    }
+}
+
+// 动画设置
+animations {
+    // 取消注释可关闭所有动画
+    // off
+
+    // 按此倍数放慢所有动画；小于 1 的值会加快动画。
+    // slowdown 3.0
+}

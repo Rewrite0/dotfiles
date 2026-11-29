@@ -1,0 +1,27 @@
+// ============================================================
+// 全局环境与行为
+// ============================================================
+
+// 传给 niri 会话的环境变量
+environment {
+  // Qt 程序统一使用 GTK3 风格，保证和系统主题一致
+  QT_QPA_PLATFORMTHEME "gtk3"
+  QT_QPA_PLATFORMTHEME_QT6 "gtk3"
+}
+
+// 启动时不再弹出快捷键帮助面板
+hotkey-overlay {
+ skip-at-startup
+}
+
+// 忽略客户端自己绘制的窗口装饰，统一由 niri 画边框
+prefer-no-csd
+
+// 截图保存路径，支持日期时间占位符
+screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
+
+// 光标主题与大小
+cursor {
+    xcursor-theme "breeze_cursors"
+    xcursor-size 24
+}

@@ -1,0 +1,45 @@
+// ============================================================
+// 输入设备：键盘 / 触摸板 / 鼠标
+// ============================================================
+
+input {
+    keyboard {
+        xkb {
+            // 这里可以设置 xkb 的规则(rules)、型号(model)、布局(layout)、变体(variant) 和选项(options)。
+            // 详细说明见 xkeyboard-config(7)。
+
+            // 示例：
+            // layout "us,ru"
+            // options "grp:win_space_toggle,compose:ralt,ctrl:nocaps"
+        }
+    }
+
+    // 以下各段为 libinput 设置。
+    // 不写某个设置项即为禁用该项，或保持默认值。
+    touchpad {
+        // off                                     // 关闭触摸板
+        tap                                       // 轻触即点击
+        // dwt                                    // 打字时暂时禁用触摸板
+        // dwtp                                   // 打字时暂时禁用指点杆
+        natural-scroll                            // 自然滚动（内容跟随手指方向）
+        // accel-speed 0.2                        // 指针加速速度，负数更慢
+        // accel-profile "flat"                   // 加速曲线：adaptive(默认) / flat
+        // scroll-method "two-finger"             // 滚动方式：two-finger / edge / button
+        // disabled-on-external-mouse             // 接了外接鼠标时禁用触摸板
+    }
+
+    mouse {
+        // off                                     // 关闭鼠标
+        // natural-scroll                         // 自然滚动
+        // accel-speed 0.2
+        // accel-profile "flat"
+        // scroll-method "no-scroll"              // 禁用滚轮滚动
+    }
+
+    // 取消注释后，鼠标会跳到新获得焦点的窗口中心。
+    // warp-mouse-to-focus
+
+    // 鼠标移入窗口或显示器时自动获得焦点。
+    // 把 max-scroll-amount 设为 "0%" 后，只有已完整显示在屏幕内的窗口才会这样被聚焦。
+    // focus-follows-mouse max-scroll-amount="0%"
+}

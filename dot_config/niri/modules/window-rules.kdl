@@ -1,0 +1,42 @@
+// ============================================================
+// 窗口规则
+// ------------------------------------------------------------
+// 按 app-id / title 匹配，决定新窗口的宽度、是否浮动、浮动位置等。
+// app-id 可在 niri 会话里用 `niri msg windows` 查看。
+// ============================================================
+
+// Chrome：默认占半屏
+window-rule {
+    match app-id=r#"chrome"#
+
+    default-column-width { proportion 0.5; }
+}
+
+// 编辑器（VS Code / Zed）：默认占 2/3 屏，方便看代码
+window-rule {
+    match app-id=r#"code"#
+    match app-id=r#"zed"#
+
+    default-column-width { proportion 0.66667; }
+}
+
+// 以下程序一律以浮动窗口打开
+window-rule {
+    // Telegram 的媒体查看器
+    match app-id="org.telegram.desktop" title="媒体查看器"
+    // Android 模拟器
+    match app-id="Emulator"
+    // Bitwarden（Chrome 扩展独立窗口）
+    match app-id="chrome-nngceckbapebfimnlniiiahkandclblb-Default"
+    // Snipaste 截图
+    match app-id="Snipaste"
+
+    open-floating true
+}
+
+// 模拟器和 Bitwarden 浮动时贴右上角
+window-rule {
+    match app-id="Emulator"
+    match app-id="chrome-nngceckbapebfimnlniiiahkandclblb-Default"
+    default-floating-position x=0 y=0 relative-to="top-right"
+}

@@ -1,0 +1,71 @@
+# ============================================================
+# 运行时数据 / 缓存
+# ============================================================
+.cache/
+.local/share/Steam/
+.local/share/pnpm/
+.local/share/containers/
+.local/share/nvim/lazy/
+.local/share/nvim/site/
+.local/share/Trash/
+.cargo/registry/
+.cargo/git/
+.rustup/toolchains/
+.npm/_cacache/
+.config/Code/
+.config/google-chrome/
+.config/wechat-devtools/
+.config/QQ/
+.config/adspower_global/
+.config/obs-studio/
+.config/Kingsoft/
+.config/baloo/
+.config/KDE/
+.config/kactivitymanagerd-statsrc
+.config/plasmashellrc
+.config/plasma-org.kde.plasma.desktop-appletsrc
+.config/plasma-localerc
+.config/pulse/
+.config/dconf/
+.config/gtk-3.0/bookmarks
+.config/gtk-4.0/gtk.css
+.config/*/GPUCache/
+.config/*/logs/
+.config/*/Cache/
+.local/state/
+.history
+.zsh_history
+.zcompdump
+.zlua
+.xsession-errors*
+.wget-hsts
+.dmrc
+
+# ============================================================
+# DMS 生成，注意：这些文件必须入库，否则新机器首次启动 niri 时
+# config.kdl 的 include 找不到目标，整个配置加载失败（所有模块失效）。
+# DMS 启动后会按当前设置/壁纸重写它们，因此内容变化属正常。
+# ============================================================
+# （上述 5 个 dms/*.kdl 有意不 ignore）
+
+# 由 DMS 主题同步写入 kitty，内容随主题变化
+.config/kitty/dank-tabs.conf
+.config/kitty/dank-theme.conf
+
+# ============================================================
+# DMS 运行时缓存
+# ============================================================
+.config/dms/plugins.lock.json
+.config/dms/.changelog-*
+.config/dms/.firstlaunch
+
+# ============================================================
+# 敏感信息
+# ============================================================
+.ssh/id_*
+.ssh/known_hosts
+.gnupg/
+.emulator_console_auth_token
+.claude.json
+.config/gh/hosts.yml
+.netrc

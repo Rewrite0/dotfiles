@@ -1,0 +1,26 @@
+// ============================================================
+// niri 主配置入口
+// ------------------------------------------------------------
+// 本文件只做 include，具体配置分散在 modules/ 目录下。
+// 注意：niri 不支持嵌套 include —— 被引入的文件里不能再写 include。
+// ============================================================
+
+// ---- DMS(dux-shell) 生成的文件，请勿手动修改 ----
+// 用 `dms setup` 系列命令重新生成
+include "dms/colors.kdl"
+include "dms/layout.kdl"
+include "dms/alttab.kdl"
+include "dms/binds.kdl"
+include "dms/cursor.kdl"
+include "dms/outputs.kdl"
+include "dms/windowrules.kdl"
+include "dms/wpblur.kdl"
+
+// ---- 本地模块 ----
+// include 的加载顺序即覆盖顺序，下面的排列是阅读顺序，非优先级
+include "modules/environment.kdl"   // 环境变量、光标、截图路径等全局项
+include "modules/input.kdl"         // 键盘 / 触摸板 / 鼠标
+include "modules/outputs.kdl"       // 显示器
+include "modules/layout.kdl"        // 布局与动画
+include "modules/window-rules.kdl"  // 窗口规则
+include "modules/binds.kdl"         // 快捷键
