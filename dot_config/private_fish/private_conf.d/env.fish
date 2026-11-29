@@ -9,9 +9,6 @@
 # ~/.local/bin 是 pipx / cargo / 各类 *-bin 安装器的默认落点
 fish_add_path --path $HOME/.local/bin
 
-# Android SDK，gradle / Android Studio 会读
-set -gx ANDROID_HOME $HOME/Android/Sdk
-
 # pnpm 全局安装目录
 set -gx PNPM_HOME $HOME/.local/share/pnpm
 fish_add_path --path --append $PNPM_HOME
