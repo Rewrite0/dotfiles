@@ -53,6 +53,20 @@
 .config/kitty/dank-theme.conf
 
 # ============================================================
+# GTK：只管理 settings.ini，其余为 DMS / matugen 生成或缓存
+# 注意 DMS 会 sed -i 修改 settings.ini 的 gtk-icon-theme-name 一行
+# ============================================================
+.config/gtk-3.0/gtk.css
+.config/gtk-3.0/colors.css
+.config/gtk-3.0/dank-colors.css
+.config/gtk-3.0/window_decorations.css
+.config/gtk-3.0/gtk-theme.dms-backup
+.config/gtk-3.0/icon-theme.dms-backup
+.config/gtk-3.0/assets/
+.config/gtk-3.0/*.backup.*
+.config/gtk-4.0/
+
+# ============================================================
 # DMS 运行时缓存
 # ============================================================
 .config/dms/plugins.lock.json
