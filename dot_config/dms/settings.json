@@ -262,11 +262,11 @@
   "notificationHistorySaveNormal": true,
   "notificationHistorySaveCritical": true,
   "notificationRules": [],
-  "osdAlwaysShowValue": false,
-  "osdPosition": 5,
+  "osdAlwaysShowValue": true,
+  "osdPosition": 4,
   "osdVolumeEnabled": true,
   "osdMediaVolumeEnabled": true,
-  "osdMediaPlaybackEnabled": false,
+  "osdMediaPlaybackEnabled": true,
   "osdBrightnessEnabled": true,
   "osdIdleInhibitorEnabled": true,
   "osdMicMuteEnabled": true,
@@ -485,7 +485,8 @@
           "enabled": false
         }
       ],
-      "islandRouteControlCenter": "follow"
+      "islandRouteControlCenter": "follow",
+      "islandNotificationPopups": true
     },
     {
       "id": "dot1795701673670",
@@ -947,5 +948,8 @@
     "niri"
   ],
   "connectedFrameBarStyleBackups": {},
-  "frameEnabled": false
+  "frameEnabled": false,
+  "notificationPopupBodyInvokesAction": true,
+  "osdWorkspaceEnabled": true,
+  "osdKeyboardLayoutEnabled": false
 }

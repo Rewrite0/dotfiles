@@ -20,8 +20,3 @@ prefer-no-csd
 // 截图保存路径，支持日期时间占位符
 screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 
-// 光标主题与大小
-cursor {
-    xcursor-theme "breeze_cursors"
-    xcursor-size 24
-}
