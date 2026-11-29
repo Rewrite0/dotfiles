@@ -1,0 +1,7 @@
+{
+  "Import module": {
+    "body": "import {$0} from '$1';",
+    "description": "Import a module",
+    "prefix": "imp"
+  }
+}

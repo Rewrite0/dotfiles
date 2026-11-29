@@ -1,0 +1,42 @@
+{
+  "contributes": {
+    "snippets": [
+      {
+        "language": "lua",
+        "path": "./lua.json"
+      },
+      {
+        "language": [
+          "javascript",
+          "javascriptreact",
+          "jsx",
+          "typescript",
+          "typescriptreact",
+          "tsx"
+        ],
+        "path": "./js.json"
+      },
+      {
+        "language": [
+          "typescript",
+          "typescriptreact",
+          "tsx"
+        ],
+        "path": "./ts.json"
+      },
+      {
+        "language": [
+          "vue",
+          "javascript",
+          "javascriptreact",
+          "jsx",
+          "typescript",
+          "typescriptreact",
+          "tsx"
+        ],
+        "path": "./vue.json"
+      }
+    ]
+  },
+  "name": "custom-snippets"
+}
