@@ -1,0 +1,58 @@
+# font
+wqy-microhei
+wqy-zenhei
+ttf-firacode-nerd
+
+# dm
+lightdm 
+lightdm-gtk-greeter 
+lightdm-gtk-greeter-settings
+
+# desktop
+niri
+xwayland-satellite 
+xdg-desktop-portal-gnome 
+xdg-desktop-portal-gtk 
+dux-shell
+matugen
+cava
+qt6-multimedia-ffmpeg
+
+nautilus
+fcitx5
+fcitx5-chinese-addons
+fcitx5-configtool
+fcitx5-gtk
+fcitx5-qt
+fcitx5-material-color
+fcitx5-pinyin-zhwiki
+
+telegram-desktop
+winc
+
+# theme
+breeze-cursors
+breeze-gtk
+papirus-icon-theme
+
+# tools
+neovim
+blueman
+fish
+btop
+fastfetch
+fd
+jq
+axel
+lazygit
+unrar
+unzip
+fzf
+yazi
+wl-clipboard
+docker
+docker-compose
+
+# dev
+nodejs
+pnpm

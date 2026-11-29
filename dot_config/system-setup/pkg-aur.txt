@@ -1,0 +1,12 @@
+paru
+maple-mono-nf-cn
+pi
+
+linuxqq
+wechat-bin
+wechat-devtools-bin
+google-chrome
+
+wps-office-cn
+ttf-wps-fonts
+freetype2-wps
