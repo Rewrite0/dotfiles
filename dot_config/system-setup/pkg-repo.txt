@@ -52,6 +52,8 @@ yazi
 wl-clipboard
 docker
 docker-compose
+zip
+termscp
 
 # dev
 nodejs
