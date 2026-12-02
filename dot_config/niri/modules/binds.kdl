@@ -13,6 +13,9 @@ binds {
     Mod+Return { spawn "kitty"; }                          // 终端
     Mod+B { spawn "google-chrome-stable"; }                // 浏览器
     Mod+D { spawn "dms" "ipc" "launcher" "toggle"; }        // 应用启动器
+    // 后台 / 托盘应用选择器：列表里回车 = 左键点该托盘图标
+    // （QQ、微信、Telegram 这类关窗即缩到托盘的程序用它重新唤出）
+    Mod+Shift+D { spawn-sh "$HOME/.config/dms/scripts/dms-tray-pick"; }
     Super+Alt+L { spawn "dms" "ipc" "lock" "lock"; }        // 锁屏
 
     // 从 Xwayland 复制到 niri 剪贴板
