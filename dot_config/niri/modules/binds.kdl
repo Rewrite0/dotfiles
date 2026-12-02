@@ -163,7 +163,7 @@ binds {
     // Mod+Ctrl+1 { move-window-to-workspace 1; }
 
     // 在当前工作区和上一个工作区之间来回切换
-    // Mod+Tab { focus-workspace-previous; }
+    // Mod+Tab { focus-workspace-previous; }   // Mod+Tab 已改用浮动/平铺切换
 
     // ---- 列的合并与拆分 ----
     // Mod+, 将右侧窗口合并到当前列
@@ -182,6 +182,14 @@ binds {
     Mod+F { maximize-column; }
     Mod+Shift+F { fullscreen-window; }
     Mod+C { center-column; }
+
+    // 浮动窗口：在浮动与平铺之间切换
+    // 注意：Mod+Tab / Mod+` 默认被 recent-windows（MRU 切换器）占用，
+    // 普通 binds 优先级更高（源码 make_binds_iter：general binds 先于 MRU binds），
+    // 所以这里直接覆盖即可，Alt+Tab / Alt+` 的 MRU 行为保留。
+    Mod+Tab   { toggle-window-floating; }
+    // 焦点在浮动层与平铺层之间切换
+    Mod+grave { switch-focus-between-floating-and-tiling; }
 
     // 更精细的宽度调整。该命令还支持：
     // * 设置像素宽度："1000"
