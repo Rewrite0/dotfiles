@@ -20,10 +20,31 @@ window-rule {
     default-column-width { proportion 0.66667; }
 }
 
+// 社交软件（Telegram / QQ / 微信）：浮动打开，初始 1000×800
+window-rule {
+    match app-id="org.telegram.desktop"
+    match app-id="QQ"
+    match app-id="wechat"
+    // Telegram 的媒体查看器尺寸交给它自己，不吃下面的 1000×800
+    exclude title="媒体查看器|Media viewer"
+
+    open-floating true
+    default-column-width { fixed 1000; }
+    default-window-height { fixed 800; }
+}
+
+// Telegram 媒体查看器：别自动全屏，按图片比例浮动
+window-rule {
+    match app-id="org.telegram.desktop" title="媒体查看器|Media viewer"
+
+    open-floating true
+    open-fullscreen false
+    default-column-width { proportion 0.5; }
+    default-window-height { proportion 0.6; }
+}
+
 // 以下程序一律以浮动窗口打开
 window-rule {
-    // Telegram 的媒体查看器
-    match app-id="org.telegram.desktop" title="媒体查看器"
     // Android 模拟器
     match app-id="Emulator"
     // Bitwarden（Chrome 扩展独立窗口）
