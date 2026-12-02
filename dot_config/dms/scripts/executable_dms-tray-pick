@@ -1,0 +1,270 @@
+#!/usr/bin/env bash
+# 用启动器式的弹窗选择「后台 / 托盘应用」并唤出它。
+#
+# 用途：像 `dms ipc call launcher toggle` 唤出应用启动器一样，用键盘唤出一个
+#       带图标和名字的列表，回车等价于鼠标左键点击对应的托盘图标。
+#       专门用来对付 QQ / 微信 / Telegram 这类「关窗缩到托盘」的程序。
+#
+# 用法：
+#   dms-tray-pick
+#
+# 依赖：dms（DankMaterialShell）、busctl（systemd）
+
+set -uo pipefail
+
+if ! command -v dms >/dev/null 2>&1; then
+    echo "dms 未安装或不在 PATH 中" >&2
+    exit 1
+fi
+
+# ---------------------------------------------------------------
+# 少数托盘项从 .desktop / 进程都推不出图标或好名字，在这里手工补
+# 键可以是 DMS 给的 id、托盘标题，或进程 exe 的 basename（小写）
+# ---------------------------------------------------------------
+declare -A ICON_OVERRIDE=(
+    [inputmethod]="material:keyboard"
+    [sni]="material:content_cut"
+)
+declare -A NAME_OVERRIDE=(
+    [inputmethod]="输入法"
+)
+
+# ---------------------------------------------------------------
+# 建 .desktop 索引：小写键 → "名字<TAB>图标"
+# 键包含 StartupWMClass / Name / 文件名 / Exec 首个可执行文件名
+# ---------------------------------------------------------------
+declare -A DNAME=() DICON=()
+
+build_index() {
+    local dirs=(/usr/share/applications /usr/local/share/applications
+        "${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+        /var/lib/flatpak/exports/share/applications)
+
+    local files=() d
+    for d in "${dirs[@]}"; do
+        [[ -d $d ]] && files+=("$d"/*.desktop)
+    done
+    ((${#files[@]})) || return 0
+
+    local key name icon
+    while IFS=$'\t' read -r key name icon; do
+        [[ -z $key || -z $icon ]] && continue
+        [[ -n ${DICON[$key]:-} ]] || DICON[$key]=$icon
+        [[ -n ${DNAME[$key]:-} ]] || DNAME[$key]=$name
+    done < <(awk '
+        function flush() {
+            if (icon != "") {
+                nm = (name_zh != "") ? name_zh : name
+                print k_name "\t" nm "\t" icon
+                if (wm  != "") print tolower(wm)  "\t" nm "\t" icon
+                if (exe != "") print tolower(exe) "\t" nm "\t" icon
+            }
+            name = ""; name_zh = ""; wm = ""; icon = ""; k_name = ""; exe = ""
+        }
+        FNR == 1 {
+            flush()
+            stem = FILENAME
+            sub(/.*\//, "", stem)
+            sub(/\.desktop$/, "", stem)
+            k_name = tolower(stem)
+        }
+        /^Exec=/ {
+            if (exe == "") {
+                cmd = substr($0, 6)
+                sub(/ .*/, "", cmd)
+                sub(/.*\//, "", cmd)
+                exe = cmd
+            }
+        }
+        /^Name\[zh_CN\]=/ && name_zh == "" { name_zh = substr($0, 13) }
+        /^Name=/          && name == ""    { name = substr($0, 6) }
+        /^Icon=/          && icon == "" { icon = substr($0, 6) }
+        /^StartupWMClass=/ && wm == ""  { wm = substr($0, 16) }
+        END { flush() }
+    ' "${files[@]}" 2>/dev/null)
+}
+
+lookup_icon() {
+    local k
+    for k in "$@"; do
+        [[ -n ${DICON[$k]:-} ]] && { printf '%s' "${DICON[$k]}"; return 0; }
+    done
+    return 1
+}
+
+lookup_name() {
+    local k
+    for k in "$@"; do
+        [[ -n ${DNAME[$k]:-} ]] && { printf '%s' "${DNAME[$k]}"; return 0; }
+    done
+    return 1
+}
+
+# 精确查不到时做一次模糊查：桌面文件名含有该关键字（或反之），取最短的那个
+fuzzy_key() {
+    local needle=$1 best="" bestlen=999 k
+    ((${#needle} < 3)) && return 1
+    for k in "${!DICON[@]}"; do
+        [[ $k == *"$needle"* || $needle == *"$k"* ]] || continue
+        ((${#k} < bestlen)) && { best=$k; bestlen=${#k}; }
+    done
+    [[ -n $best ]] && { printf '%s' "$best"; return 0; }
+    return 1
+}
+
+# "Telegram Desktop (361881)" → "Telegram Desktop"
+strip_pid() {
+    if [[ $1 =~ ^(.*)\ \([0-9]+\)$ ]]; then
+        printf '%s' "${BASH_REMATCH[1]}"
+    else
+        printf '%s' "$1"
+    fi
+}
+
+# ---------------------------------------------------------------
+# 托盘 id → 进程 exe 的映射。
+# 有些程序（典型是 Electron/Qt 套壳）注册的托盘 Id 跟程序本身毫无关系，
+# 例如 QQ 用的是 Chromium 内置的 "chrome_status_icon_1"，
+# 只能靠 StatusNotifierItem 的 D-Bus 名字反查 PID 再读 /proc/PID/exe 认出来。
+# ---------------------------------------------------------------
+declare -A EXE_OF=()   # tray id → exe basename（小写）
+build_exe_map() {
+    command -v busctl >/dev/null 2>&1 || return 0
+
+    local items bus path id pid exe
+    items=$(busctl --user get-property org.kde.StatusNotifierWatcher \
+        /StatusNotifierWatcher org.kde.StatusNotifierWatcher \
+        RegisteredStatusNotifierItems 2>/dev/null) || return 0
+
+    # 形如：v as 4 ":1.249/StatusNotifierItem" ":1.328/StatusNotifierItem"
+    for it in $(printf '%s\n' "$items" | sed 's/^v as [0-9]* //; s/"//g'); do
+        [[ $it == */* ]] || continue
+        bus=${it%%/*}
+        path="/${it#*/}"
+
+        id=$(busctl --user get-property "$bus" "$path" \
+            org.kde.StatusNotifierItem Id 2>/dev/null |
+            sed 's/^s //; s/^"//; s/"$//')
+        [[ -z $id ]] && continue
+
+        pid=$(busctl --user status "$bus" 2>/dev/null | awk -F= '/^PID=/{print $2}')
+        [[ -z ${pid:-} ]] && continue
+
+        exe=$(readlink "/proc/$pid/exe" 2>/dev/null)
+        [[ -z $exe || $exe == *" (deleted)" ]] && continue
+        EXE_OF[$id]=$(basename "${exe% (deleted)}")
+    done
+}
+
+# ---------------------------------------------------------------
+# 取托盘列表：每行 <id>::<tooltipTitle>[ [menu]]
+# ---------------------------------------------------------------
+mapfile -t raw < <(dms ipc call tray list 2>/dev/null)
+
+ids=() titles=()
+for line in "${raw[@]}"; do
+    [[ -z ${line//[[:space:]]/} ]] && continue
+    [[ $line == "No tray items available" ]] && continue
+    line=${line% \[menu\]}
+    ids+=("${line%%::*}")
+    titles+=("${line#*::}")
+done
+
+if ((${#ids[@]} == 0)); then
+    echo "当前没有托盘应用"
+    exit 0
+fi
+
+build_index
+build_exe_map
+
+# 组装给 dms dmenu 的行：<可搜索文本>\0<元数据>
+# 元数据：display\x1f<显示名>  icon\x1f<图标>  info\x1f<下标>（键值交替）
+# 注意：bash 变量里不能存 NUL 字节，所以文本与元数据分开存，输出时再插 \0
+texts=() metas=() names=() icons=()
+
+for i in "${!ids[@]}"; do
+    id=${ids[$i]}
+    id_lc=${id,,}
+    title=${titles[$i]}
+    bare=$(strip_pid "$title")
+    bare_lc=${bare,,}
+
+    # 候选键：id 本身、id 去掉 _xxx 后缀、托盘标题、标题里的空格换成 - 或去掉
+    keys=("$id_lc")
+    stripped=$id_lc
+    while [[ $stripped == *_* ]]; do
+        stripped=${stripped%_*}
+        [[ -n $stripped ]] && keys+=("$stripped")
+    done
+    [[ -n $bare ]] && keys+=("$bare_lc" "${bare_lc// /-}" "${bare_lc// /}")
+
+    # 进程 exe 名（最可靠：QQ 这种 Id 是 chrome_status_icon_N 的靠它认出来）
+    exe_lc=${EXE_OF[$id]:-}
+    exe_lc=${exe_lc,,}
+    [[ -n $exe_lc ]] && keys+=("$exe_lc")
+
+    icon="" name=""
+
+    # 1) 手工覆盖
+    for k in "${keys[@]}"; do
+        [[ -z $icon && -n ${ICON_OVERRIDE[$k]:-} ]] && icon=${ICON_OVERRIDE[$k]}
+        [[ -z $name && -n ${NAME_OVERRIDE[$k]:-} ]] && name=${NAME_OVERRIDE[$k]}
+    done
+
+    # 2) .desktop 精确匹配
+    [[ -z $icon ]] && icon=$(lookup_icon "${keys[@]}")
+    [[ -z $name ]] && name=$(lookup_name "${keys[@]}")
+
+    # 3) .desktop 模糊匹配（chrome → google-chrome、fcitx5 → org.fcitx.fcitx5）
+    if [[ -z $icon && -n $exe_lc ]]; then
+        k=$(fuzzy_key "$exe_lc") && icon=$(lookup_icon "$k") && [[ -z $name ]] && name=$(lookup_name "$k")
+    fi
+
+    # 4) 名字兜底：托盘标题（像人话时）→ exe 名 → 原始 id
+    if [[ -z $name ]]; then
+        if [[ $bare != *_* && $bare_lc != "$id_lc" ]]; then
+            name=$bare
+        elif [[ -n ${EXE_OF[$id]:-} ]]; then
+            name=${EXE_OF[$id]}
+        else
+            name=$bare
+        fi
+    fi
+
+    names[$i]=$name
+    icons[$i]=$icon
+
+    meta="display"$'\x1f'"${name}"
+    [[ -n $icon ]] && meta+=$'\x1f'"icon"$'\x1f'"${icon}"
+    meta+=$'\x1f'"info"$'\x1f'"${i}"
+
+    texts+=("$name")
+    metas+=("$meta")
+done
+
+# 调试：DMS_TRAY_PICK_DEBUG=1 打印解析结果；=rows 打印实际发给 dmenu 的行
+if [[ ${DMS_TRAY_PICK_DEBUG:-} == rows ]]; then
+    for i in "${!texts[@]}"; do
+        printf '%s\0%s\n' "${texts[$i]}" "${metas[$i]}" | tr '\0' '@' | tr '\037' '|'
+    done
+    exit 0
+fi
+if [[ ${DMS_TRAY_PICK_DEBUG:-} == 1 ]]; then
+    printf '%-24s %-26s %-26s %s\n' ID 显示名 图标 进程
+    for i in "${!ids[@]}"; do
+        printf '%-24s %-26s %-26s %s\n' "${ids[$i]}" "${names[$i]}" \
+            "${icons[$i]}" "${EXE_OF[${ids[$i]}]:-}"
+    done
+    exit 0
+fi
+
+# --format i 返回 0 基下标；取消（Esc）时 dmenu 退出码非 0
+idx=$(
+    for i in "${!texts[@]}"; do
+        printf '%s\0%s\n' "${texts[$i]}" "${metas[$i]}"
+    done | dms dmenu -p "后台应用" --lines 12 --format i
+) || exit 0
+[[ -z $idx ]] && exit 0
+
+dms ipc call tray activate "${ids[$idx]}" >/dev/null
