@@ -6,11 +6,6 @@ wqy-microhei
 wqy-zenhei
 ttf-firacode-nerd
 
-# dm
-lightdm
-lightdm-gtk-greeter
-lightdm-gtk-greeter-settings
-
 # polkit agent（提供 plasma-polkit-agent.service，DMS/niri 会话依赖）
 polkit-kde-agent
 
@@ -20,6 +15,7 @@ xwayland-satellite
 xdg-desktop-portal-gnome 
 xdg-desktop-portal-gtk 
 dux-shell
+adw-gtk-theme
 matugen
 cava
 qt6-multimedia-ffmpeg

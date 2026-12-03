@@ -3,6 +3,9 @@ mihomo-bin
 maple-mono-nf-cn
 pi
 
+# 登录界面
+dux-greeter-bin
+
 linuxqq
 wechat
 ttf-twemoji
