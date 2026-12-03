@@ -966,5 +966,7 @@
   "displayFontFamily": "DM Serif Display",
   "greeterFollowLockScreen": true,
   "iconThemeDark": "Papirus",
-  "textRenderType": 0
+  "textRenderType": 0,
+  "clipboardClickToPaste": false,
+  "clipboardUseOverlayLayer": false
 }

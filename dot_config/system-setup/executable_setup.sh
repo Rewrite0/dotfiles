@@ -5,3 +5,4 @@ cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 ./install-packages.sh
 ./configure-wps.sh
 ./configure-greetd.sh
+./configure-locale.sh

@@ -1,7 +1,7 @@
 {
   "maxHistory": 100,
   "maxEntrySize": 5242880,
-  "autoClearDays": 0,
+  "autoClearDays": 7,
   "clearAtStartup": false,
   "disabled": false,
   "maxPinned": 25
