@@ -5,6 +5,7 @@ pi
 
 # 登录界面
 dux-greeter-bin
+dux-files-bin
 
 linuxqq
 wechat

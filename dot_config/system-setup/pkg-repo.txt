@@ -20,7 +20,6 @@ matugen
 cava
 qt6-multimedia-ffmpeg
 
-nautilus
 fcitx5
 fcitx5-chinese-addons
 fcitx5-lua
@@ -62,6 +61,8 @@ zip
 termscp
 tree-sitter-cli
 easytier
+tmux
+7zip
 
 # dev
 nodejs
