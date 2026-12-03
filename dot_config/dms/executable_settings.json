@@ -162,7 +162,7 @@
   "weatherEnabled": true,
   "networkPreference": "auto",
   "cursorSettings": {
-    "theme": "System Default",
+    "theme": "breeze_cursors",
     "size": 24,
     "niri": {
       "hideWhenTyping": false,
@@ -873,7 +873,8 @@
           "all"
         ],
         "syncPositionAcrossScreens": true
-      }
+      },
+      "name": "Session"
     }
   ],
   "radiusStrength": 38,
@@ -961,5 +962,9 @@
   "osdWorkspaceEnabled": true,
   "osdKeyboardLayoutEnabled": false,
   "acPostLockMonitorTimeout": 15,
-  "firstDayOfWeek": 1
+  "firstDayOfWeek": 1,
+  "displayFontFamily": "DM Serif Display",
+  "greeterFollowLockScreen": true,
+  "iconThemeDark": "Papirus",
+  "textRenderType": 0
 }
