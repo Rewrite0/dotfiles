@@ -10,5 +10,6 @@ wechat-devtools-bin
 google-chrome
 
 wps-office-cn
+wps-office-mui-zh-cn
 ttf-wps-fonts
 freetype2-wps
