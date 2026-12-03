@@ -421,6 +421,64 @@ function M.is_vite_plus(bufnr_or_path)
   return M.vite_plus_root(bufnr_or_path) ~= nil
 end
 
+---返回 node_modules/.bin 中可执行文件的候选文件名；Windows 需要补全扩展名。
+---@param name string
+---@return string[]
+local function binary_names(name)
+  if vim.fn.has("win32") == 1 then
+    return { name .. ".cmd", name .. ".exe", name }
+  end
+  return { name }
+end
+
+---在指定根目录的 node_modules/.bin 中查找可执行文件。
+---@param root string
+---@param name string
+---@return string?
+local function workspace_binary(root, name)
+  for _, candidate in ipairs(binary_names(name)) do
+    local path = vim.fs.joinpath(root, "node_modules", ".bin", candidate)
+    if vim.fn.executable(path) == 1 then
+      return path
+    end
+  end
+end
+
+---按 Vite+ 根、Node 项目根、workspace 根的优先级查找项目依赖中的可执行文件。
+---@param name string
+---@param bufnr_or_path integer|string
+---@return string?
+local function project_binary(name, bufnr_or_path)
+  local package_root = M.node_root(bufnr_or_path)
+  if not package_root then
+    return nil
+  end
+
+  local roots = {
+    M.vite_plus_root(bufnr_or_path),
+    package_root,
+    node_workspace_root(bufnr_or_path, package_root),
+  }
+  local seen = {}
+  for _, root in ipairs(roots) do
+    if root and not seen[root] then
+      seen[root] = true
+      local path = workspace_binary(root, name)
+      if path then
+        return path
+      end
+    end
+  end
+  return nil
+end
+
+---查找当前项目可用的 vp 可执行文件，优先工作区依赖，其次全局安装。
+---@param bufnr_or_path integer|string
+---@return string?
+function M.vite_plus_binary(bufnr_or_path)
+  return project_binary("vp", bufnr_or_path) or (vim.fn.executable("vp") == 1 and "vp" or nil)
+end
+
 ---判断当前文件是否属于 Node 项目，并遵循 Deno 优先规则。
 ---@param bufnr_or_path integer|string
 ---@return boolean

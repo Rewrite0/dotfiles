@@ -32,7 +32,7 @@ return {
             return eslint_binary(bufnr) ~= nil
           end
           if name == "oxlint" then
-            return vim.fn.executable("vp") == 1 or vim.fn.executable("oxlint") == 1
+            return project.vite_plus_binary(bufnr) ~= nil or vim.fn.executable("oxlint") == 1
           end
           return true
         end, linters)
@@ -52,16 +52,16 @@ return {
         return eslint_parser(output, bufnr)
       end
 
-      -- 适配 Vite+ 项目使用 vp lint。
+      -- 适配 Vite+ 项目使用 vp lint，并优先解析工作区依赖中的 vp。
       local oxlint_base = lint.linters.oxlint
       local default_oxlint_cmd = oxlint_base.cmd
       lint.linters.oxlint = function()
         local bufnr = vim.api.nvim_get_current_buf()
-        local is_vp = project.is_vite_plus(bufnr) and vim.fn.executable("vp") == 1
+        local vp = project.is_vite_plus(bufnr) and project.vite_plus_binary(bufnr) or nil
         return {
           name = "oxlint",
-          cmd = is_vp and "vp" or (type(default_oxlint_cmd) == "function" and default_oxlint_cmd() or "oxlint"),
-          args = is_vp and { "lint", "--format", "github" } or { "--format", "github" },
+          cmd = vp or (type(default_oxlint_cmd) == "function" and default_oxlint_cmd() or "oxlint"),
+          args = vp and { "lint", "--format", "github" } or { "--format", "github" },
           stdin = false,
           stream = "stdout",
           ignore_exitcode = true,

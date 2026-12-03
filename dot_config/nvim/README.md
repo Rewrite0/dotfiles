@@ -104,6 +104,8 @@ Windows 下项目根目录会解析为真实路径并统一路径格式，避免
 
 未识别为 Node 或 Deno 项目时，Web、JSON、YAML 和 Markdown 文件默认使用 `prettier` 格式化，但不自动启用 ESLint。Deno 项目仍优先使用 `deno fmt`，Node 项目使用 `prettier`。
 
+Vite+ 项目通过 `package.json` 中声明的 `vite-plus` 依赖，或引用了 `vite-plus` 的 `vite.config.*` 识别，使用 `vp fmt` 格式化、`vp lint` 检查。`vp` 优先解析工作区依赖中的 `node_modules/.bin/vp`（依次查找 Vite+ 根目录、Node 项目根目录、workspace 根目录），只有本地不存在时才回退到 `PATH` 中的全局 `vp`；Windows 会补全 `.cmd` / `.exe` 扩展名。两处都找不到时，保存时格式化会静默跳过，不会弹出错误。
+
 Tailwind CSS Language Server 和 UnoCSS Language Server 提供原子化 CSS 类名补全、悬浮文档与诊断。Tailwind CSS 仅在当前子包存在 `tailwind.config.*`，或最近的 `package.json` 声明 `tailwindcss` / `@tailwindcss/*` 依赖时启动；检测不会跨越最近的 `package.json`，避免 monorepo 中其他子包误启动。UnoCSS 使用 `nvim-lspconfig` 的项目识别规则，在存在 `uno.config.js`、`uno.config.ts`、`unocss.config.js` 或 `unocss.config.ts` 时启动。两者支持的 Web 与模板文件类型由各自的 `nvim-lspconfig` 配置决定。
 
 语言服务器标记为 `Unnecessary` 的未使用变量、函数或导入会使用较暗的颜色显示，效果取决于对应语言服务器是否提供该诊断标签。
@@ -112,7 +114,7 @@ Tailwind CSS Language Server 和 UnoCSS Language Server 提供原子化 CSS 类�
 
 在 HTML、JSX/TSX、Vue、Svelte 和 Astro 等受支持的模板中，输入开始标签末尾的 `>` 会自动插入对应的结束标签；修改开始标签时，结束标签也会同步更新。
 
-Mason 自动安装 `lua_ls`、`gopls`、`rust_analyzer`、`basedpyright`、`vtsls`、`eslint`、`vue_ls`、Astro LSP、HTML LSP、CSS LSP、Emmet Language Server、Tailwind CSS Language Server、UnoCSS Language Server，以及 `stylua`、`golangci-lint`、Ruff 和 `prettier`。Deno 项目直接使用系统 `deno` 提供的 `denols`、`deno fmt` 和 `deno lint`，不会由 Mason 安装或管理。Emmet 补全适用于 HTML、JavaScript、JSX、TypeScript、TSX、Vue 和 Astro。`cssls` 同时支持 CSS、SCSS 和 Less。`gofmt` 由 Go 工具链提供；`rustfmt` 和 `clippy` 由 Rustup 组件提供。`nvim-lint` 调用的 ESLint CLI 仍需安装在 Node 项目依赖中；没有本地 `node_modules/.bin/eslint` 的项目会自动跳过 ESLint lint。存在 `eslint.config.*` 且在项目 `.vscode/settings.json` 中设置 `"antfu_eslint": true` 时，项目会由 ESLint LSP 执行统一修复；项目中的 `eslint-plugin-format` 可继续调用本地 Prettier 处理 ESLint 不原生支持的文件类型。
+Mason 自动安装 `lua_ls`、`gopls`、`rust_analyzer`、`basedpyright`、`vtsls`、`eslint`、`vue_ls`、Astro LSP、HTML LSP、CSS LSP、Emmet Language Server、Tailwind CSS Language Server、UnoCSS Language Server，以及 `stylua`、`golangci-lint`、Ruff 和 `prettier`。Deno 项目直接使用系统 `deno` 提供的 `denols`、`deno fmt` 和 `deno lint`，不会由 Mason 安装或管理。Vite+ 项目使用的 `vp` 同样由项目依赖提供，Mason 不会安装。Emmet 补全适用于 HTML、JavaScript、JSX、TypeScript、TSX、Vue 和 Astro。`cssls` 同时支持 CSS、SCSS 和 Less。`gofmt` 由 Go 工具链提供；`rustfmt` 和 `clippy` 由 Rustup 组件提供。`nvim-lint` 调用的 ESLint CLI 仍需安装在 Node 项目依赖中；没有本地 `node_modules/.bin/eslint` 的项目会自动跳过 ESLint lint。存在 `eslint.config.*` 且在项目 `.vscode/settings.json` 中设置 `"antfu_eslint": true` 时，项目会由 ESLint LSP 执行统一修复；项目中的 `eslint-plugin-format` 可继续调用本地 Prettier 处理 ESLint 不原生支持的文件类型。
 
 ## 常用快捷键
 

@@ -50,7 +50,10 @@ return {
         format_on_save = format_on_save,
         formatters = {
           vp_fmt = {
-            command = "vp",
+            -- 优先使用工作区依赖中的 vp，不存在全局安装时仍回退到 PATH。
+            command = function(self, ctx)
+              return project.vite_plus_binary(ctx.buf) or "vp"
+            end,
             args = { "fmt", "--stdin-filepath", "$FILENAME" },
             stdin = true,
             cwd = function(self, ctx)
