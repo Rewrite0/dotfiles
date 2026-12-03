@@ -3,7 +3,8 @@ maple-mono-nf-cn
 pi
 
 linuxqq
-wechat-bin
+wechat
+ttf-twemoji
 wechat-devtools-bin
 google-chrome
 
