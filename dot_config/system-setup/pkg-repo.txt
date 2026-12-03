@@ -27,6 +27,7 @@ qt6-multimedia-ffmpeg
 nautilus
 fcitx5
 fcitx5-chinese-addons
+fcitx5-lua
 fcitx5-configtool
 fcitx5-gtk
 fcitx5-qt
@@ -60,6 +61,8 @@ docker
 docker-compose
 zip
 termscp
+tree-sitter-cli
+easytier
 
 # dev
 nodejs

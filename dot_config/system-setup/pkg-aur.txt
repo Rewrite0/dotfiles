@@ -1,4 +1,5 @@
 paru
+mihomo-bin
 maple-mono-nf-cn
 pi
 
