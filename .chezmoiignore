@@ -19,6 +19,7 @@
 .config/electron-flags.conf
 .config/systemd/user/niri.service.wants/
 .config/system-setup/
+.config/environment.d/im.conf
 .gtkrc-2.0
 .Xresources
 {{ end }}
