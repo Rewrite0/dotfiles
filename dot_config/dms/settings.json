@@ -137,7 +137,7 @@
   "audioWheelScrollAmount": 5,
   "appIdSubstitutions": [],
   "centeringMode": "index",
-  "clockDateFormat": "",
+  "clockDateFormat": "yyyy.MM.dd ddd",
   "lockDateFormat": "",
   "greeterRememberLastSession": true,
   "greeterRememberLastUser": true,
@@ -488,7 +488,9 @@
         }
       ],
       "islandRouteControlCenter": "follow",
-      "islandNotificationPopups": true
+      "islandNotificationPopups": true,
+      "islandHomeClockDisplay": "both",
+      "islandSatelliteBackground": false
     },
     {
       "id": "dot1795701673670",
@@ -688,7 +690,11 @@
     }
   },
   "clipboardEnterToPaste": false,
-  "launcherPluginVisibility": {},
+  "launcherPluginVisibility": {
+    "dms_power": {
+      "allowWithoutTrigger": false
+    }
+  },
   "launcherPluginOrder": [],
   "configVersion": 42,
   "lockScreenWidgetInstances": [
@@ -954,5 +960,6 @@
   "notificationPopupBodyInvokesAction": true,
   "osdWorkspaceEnabled": true,
   "osdKeyboardLayoutEnabled": false,
-  "acPostLockMonitorTimeout": 15
+  "acPostLockMonitorTimeout": 15,
+  "firstDayOfWeek": 1
 }
