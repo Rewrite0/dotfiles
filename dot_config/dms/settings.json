@@ -374,6 +374,10 @@
       "rightWidgets": [
         "systemTray",
         "clipboard",
+        {
+          "id": "notepadButton",
+          "enabled": true
+        },
         "cpuUsage",
         "memUsage",
         "notificationButton",
