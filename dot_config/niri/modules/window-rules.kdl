@@ -33,6 +33,15 @@ window-rule {
     default-window-height { fixed 800; }
 }
 
+// 微信开发者工具
+window-rule {
+    match app-id="wechat-devtools"
+
+    open-floating true
+    default-column-width { fixed 1100; }
+    default-window-height { fixed 910; }
+}
+
 // Telegram 媒体查看器：别自动全屏，按图片比例浮动
 window-rule {
     match app-id="org.telegram.desktop" title="媒体查看器|Media viewer"
@@ -51,6 +60,8 @@ window-rule {
     match app-id="chrome-nngceckbapebfimnlniiiahkandclblb-Default"
     // Snipaste 截图
     match app-id="Snipaste"
+    match app-id="dev.duxlabs.files"
+    match app-id="org.gnome.Nautilus"
 
     open-floating true
 }
