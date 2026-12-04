@@ -63,6 +63,7 @@ tree-sitter-cli
 easytier
 tmux
 7zip
+swayimg
 
 # dev
 nodejs

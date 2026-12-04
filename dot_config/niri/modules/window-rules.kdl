@@ -62,6 +62,9 @@ window-rule {
     match app-id="Snipaste"
     match app-id="dev.duxlabs.files"
     match app-id="org.gnome.Nautilus"
+    // 图片查看器（看图时浮在平铺窗口之上）
+    // 用 ^swayimg$ 精确匹配，不影响下面 pin 用的 swayimg-pin
+    match app-id=r#"^swayimg$"#
 
     open-floating true
 }
@@ -71,4 +74,35 @@ window-rule {
     match app-id="Emulator"
     match app-id="chrome-nngceckbapebfimnlniiiahkandclblb-Default"
     default-floating-position x=0 y=0 relative-to="top-right"
+}
+
+// 截图贴图（pin）：swayimg 以固定 app-id 打开，浮动、无装饰、不抢焦点
+// 由 ~/.local/bin/pin-shot 调用（Ctrl+F1），配置在 ~/.config/swayimg/pin.lua。
+// 橙色边框方便识别这是贴图；聚焦时出现 focus-ring。
+window-rule {
+    match app-id=r#"^swayimg-pin$"#
+
+    open-floating true
+    open-focused false
+    tiled-state false
+
+    // 贴图要严丝合缝贴着截图，不能有圆角裁切
+    geometry-corner-radius 0
+    clip-to-geometry false
+
+    // 常驻细边框（不聚焦也看得见），颜色改这里即可
+    border {
+        on
+        width 1
+        active-color "#ffb86c"
+        inactive-color "#ffb86c"
+    }
+
+    // 聚焦轮廓保留，即使不聚焦也能靠上面那条边框认出来
+    focus-ring {
+        on
+        width 3
+    }
+
+    shadow { off; }
 }

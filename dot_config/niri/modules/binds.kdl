@@ -215,6 +215,9 @@ binds {
     Ctrl+Print { screenshot-screen; }
     Alt+Print { screenshot-window; }
 
+    // 选区截图并贴图（Snipaste 式 pin）：原大小、原位置浮在工作区
+    Ctrl+F1 { spawn-sh "$HOME/.local/bin/pin-shot"; }
+
     // ---- 退出与电源 ----
     // quit 会弹出确认框，避免误触退出
     Mod+Shift+E { quit; }

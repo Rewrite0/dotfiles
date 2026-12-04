@@ -1,0 +1,183 @@
+#!/usr/bin/env bash
+# pin-shot —— Snipaste 式贴图
+#
+# 选区截图后，把截图以「原大小、原位置」浮动贴回 niri 当前工作区。
+# 贴出来的窗口是普通 niri 浮动窗口：浮在平铺窗口之上、跟着工作区走。
+#
+#   pin-shot            选区截图并贴图（绑定 Ctrl+F1）
+#
+# 窗口操作：
+#   Mod + 左键拖动   移动（niri 自带浮动窗口拖动）
+#   Mod + 滚轮       缩放窗口大小
+#   右键 / 中键 / Esc / q   关闭
+#
+# 实现要点：
+#   * 图片只在 $XDG_RUNTIME_DIR 里存在（tmpfs，重启即清空），不进 Pictures
+#   * 尺寸取自 dms 的 --json 输出，位置取自 ~/.cache/dms/screenshot-state.json
+#     里的 last_region（dms 自己缓存的"上次选区"，我们只读不写）
+#   * last_region 与本次截图尺寸不符时（缓存过期/异常），放弃定位改为居中
+#   * 全程不改动你的 swayimg 全局配置，用独立的 ~/.config/pin/pin.lua
+
+set -uo pipefail
+
+APPID="swayimg-pin"
+LUA="${XDG_CONFIG_HOME:-$HOME/.config}/swayimg/pin.lua"
+STATE="${XDG_CACHE_HOME:-$HOME/.cache}/dms/screenshot-state.json"
+SHOTDIR="${XDG_RUNTIME_DIR:-/tmp}/pin"
+
+ICON="image-x-generic"
+
+notify() { # notify <title> <body>
+    command -v notify-send >/dev/null && notify-send -a "Pin" -i "$ICON" "$1" "$2" >/dev/null 2>&1
+}
+
+die() {
+    notify "贴图失败" "$1"
+    printf 'pin-shot: %s\n' "$1" >&2
+    exit 1
+}
+
+# ---- 0. 前置检查 ----
+
+command -v niri >/dev/null || die "找不到 niri"
+command -v swayimg >/dev/null || die "找不到 swayimg（pacman -S swayimg）"
+command -v jq >/dev/null || die "找不到 jq"
+[ -f "$LUA" ] || die "缺少配置文件 $LUA"
+niri msg version >/dev/null 2>&1 || die "连不上 niri 实例"
+
+mkdir -p "$SHOTDIR"
+
+# ---- 1. 记录已存在的 pin 窗口，稍后只认新出现的那个 ----
+
+before=$(niri msg -j windows 2>/dev/null |
+    jq -c --arg app "$APPID" '[.[] | select(.app_id == $app) | .id]' 2>/dev/null) || before='[]'
+[ -n "$before" ] || before='[]'
+
+# ---- 2. 选区截图 ----
+# 不加 --no-file：--json 模式需要 dms 落一份文件才能给出 path 和尺寸。
+# 落到 $XDG_RUNTIME_DIR（tmpfs），不会进 ~/Pictures，也不会进回收站。
+
+json=$(dms screenshot region --json --dir "$SHOTDIR" --no-notify --no-clipboard 2>/dev/null) || exit 0
+[ -n "$json" ] || exit 0
+
+status=$(jq -r '.status // empty' <<<"$json" 2>/dev/null)
+[ "$status" = "success" ] || exit 0 # 用户按 Esc 取消了
+
+path=$(jq -r '.path // empty' <<<"$json")
+w=$(jq -r '.width // 0' <<<"$json")
+h=$(jq -r '.height // 0' <<<"$json")
+scale=$(jq -r '.scale // 1' <<<"$json")
+
+[ -n "$path" ] && [ -s "$path" ] || die "截图文件无效：$path"
+[ "$w" -gt 0 ] && [ "$h" -gt 0 ] || die "拿不到截图尺寸"
+
+# 物理像素 -> 逻辑像素（HiDPI 缩放）
+lw=$(awk -v w="$w" -v s="$scale" 'BEGIN { printf "%d", (s > 0 ? w / s : w) + 0.5 }')
+lh=$(awk -v h="$h" -v s="$scale" 'BEGIN { printf "%d", (s > 0 ? h / s : h) + 0.5 }')
+
+# ---- 3. 从 dms 的选区缓存拿原位置 ----
+
+rx=""
+ry=""
+if [ -r "$STATE" ]; then
+    lr=$(cat "$STATE" 2>/dev/null) || lr=""
+    if [ -n "$lr" ]; then
+        lrx=$(jq -r '.last_region.x // empty' <<<"$lr" 2>/dev/null)
+        lry=$(jq -r '.last_region.y // empty' <<<"$lr" 2>/dev/null)
+        lrw=$(jq -r '.last_region.width // 0' <<<"$lr" 2>/dev/null)
+        lrh=$(jq -r '.last_region.height // 0' <<<"$lr" 2>/dev/null)
+        # 只有缓存尺寸和本次截图对得上才认为位置可信（容差 2px）
+        if [ -n "$lrx" ] && [ -n "$lry" ] && [ "$lrw" -gt 0 ] && [ "$lrh" -gt 0 ]; then
+            dw=$((lrw - lw))
+            dh=$((lrh - lh))
+            [ "$dw" -lt 0 ] && dw=$((-dw))
+            [ "$dh" -lt 0 ] && dh=$((-dh))
+            if [ "$dw" -le 2 ] && [ "$dh" -le 2 ]; then
+                rx=$lrx
+                ry=$lry
+            fi
+        fi
+    fi
+fi
+
+# ---- 4. 拉起 swayimg（独立配置，尺寸贴合图片） ----
+
+# 传给 pin.lua 的屏幕尺寸，用来限制放大时窗口不要超出屏幕
+read -r SW SH < <(
+    niri msg -j focused-output 2>/dev/null |
+        jq -r '"\(.logical.width // 0) \(.logical.height // 0)"' 2>/dev/null
+)
+[ -n "${SW:-}" ] || SW=0
+[ -n "${SH:-}" ] || SH=0
+
+PIN_MAX_W="$SW" PIN_MAX_H="$SH" \
+    setsid swayimg -a "$APPID" -c "$LUA" -S "$lw,$lh" "$path" >/dev/null 2>&1 &
+
+# ---- 5. 等新窗口出现并等尺寸稳定 ----
+
+wid=""
+for _ in $(seq 1 60); do # 最长 3s
+    wid=$(niri msg -j windows 2>/dev/null |
+        jq -r --argjson b "$before" \
+            '.[] | select(.app_id == "'"$APPID"'") | select(.id as $i | $b | index($i) | not) | .id' 2>/dev/null |
+        head -1)
+    [ -n "$wid" ] && break
+    sleep 0.05
+done
+
+[ -n "$wid" ] || die "窗口没起来（swayimg 可能启动失败）"
+
+# 轮询坐标 + 尺寸，直到尺寸贴合期望值或超时
+cx=""
+cy=""
+cw=0
+ch=0
+for _ in $(seq 1 40); do
+    read -r cw ch cx cy < <(
+        niri msg -j windows 2>/dev/null |
+            jq -r --argjson id "$wid" \
+                '.[] | select(.id == $id)
+                 | "\(.layout.window_size[0] // 0) \(.layout.window_size[1] // 0) \((.layout.tile_pos_in_workspace_view[0] // 0) + (.layout.window_offset_in_tile[0] // 0)) \((.layout.tile_pos_in_workspace_view[1] // 0) + (.layout.window_offset_in_tile[1] // 0))"' 2>/dev/null
+    )
+    [ -n "$cx" ] || break
+    [ "$cw" = "$lw" ] && [ "$ch" = "$lh" ] && break
+    sleep 0.05
+done
+
+# ---- 6. 挪到选区原位置 ----
+
+# 兜底：万一窗口规则没匹配上（比如配置没重载），先把它变成浮动
+isf=$(niri msg -j windows 2>/dev/null |
+    jq -r --argjson id "$wid" '.[] | select(.id == $id) | .is_floating' 2>/dev/null)
+if [ "$isf" = "false" ]; then
+    niri msg action move-window-to-floating --id "$wid" >/dev/null 2>&1
+    sleep 0.1
+    read -r cw ch cx cy < <(
+        niri msg -j windows 2>/dev/null |
+            jq -r --argjson id "$wid" \
+                '.[] | select(.id == $id)
+                 | "\(.layout.window_size[0] // 0) \(.layout.window_size[1] // 0) \((.layout.tile_pos_in_workspace_view[0] // 0) + (.layout.window_offset_in_tile[0] // 0)) \((.layout.tile_pos_in_workspace_view[1] // 0) + (.layout.window_offset_in_tile[1] // 0))"' 2>/dev/null
+    )
+fi
+
+if [ -n "$rx" ] && [ -n "$ry" ] && [ -n "$cx" ]; then
+    for _ in 1 2 3 4; do
+        dx=$(awk -v a="$rx" -v b="$cx" 'BEGIN { printf "%d", a - b }')
+        dy=$(awk -v a="$ry" -v b="$cy" 'BEGIN { printf "%d", a - b }')
+        [ "$dx" -eq 0 ] && [ "$dy" -eq 0 ] && break
+        # move-floating-window 的 -x/-y 是相对位移，需要显式正负号
+        sx=$(awk -v d="$dx" 'BEGIN { printf "%s%d", (d >= 0 ? "+" : ""), d }')
+        sy=$(awk -v d="$dy" 'BEGIN { printf "%s%d", (d >= 0 ? "+" : ""), d }')
+        niri msg action move-floating-window --id "$wid" -x "$sx" -y "$sy" >/dev/null 2>&1
+        sleep 0.08
+        read -r cw ch cx cy < <(
+            niri msg -j windows 2>/dev/null |
+                jq -r --argjson id "$wid" \
+                    '.[] | select(.id == $id)
+                     | "\(.layout.window_size[0] // 0) \(.layout.window_size[1] // 0) \((.layout.tile_pos_in_workspace_view[0] // 0) + (.layout.window_offset_in_tile[0] // 0)) \((.layout.tile_pos_in_workspace_view[1] // 0) + (.layout.window_offset_in_tile[1] // 0))"' 2>/dev/null
+        )
+        [ -n "$cx" ] || break
+    done
+fi
+
+exit 0
