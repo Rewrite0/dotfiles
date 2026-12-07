@@ -6,3 +6,4 @@ cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 ./configure-wps.sh
 ./configure-greetd.sh
 ./configure-locale.sh
+./configure-hibernate.sh
