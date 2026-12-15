@@ -289,7 +289,7 @@
   "powerMenuGridLayout": false,
   "customPowerActionLock": "",
   "customPowerActionLogout": "",
-  "customPowerActionSuspend": "",
+  "customPowerActionSuspend": "systemctl suspend-then-hibernate",
   "customPowerActionHibernate": "",
   "customPowerActionReboot": "",
   "customPowerActionPowerOff": "",
@@ -400,6 +400,10 @@
           "showBatteryIcon": false,
           "showPrinterIcon": false,
           "showScreenSharingIcon": true
+        },
+        {
+          "id": "powerMenuButton",
+          "enabled": true
         }
       ],
       "spacing": 4,
@@ -972,5 +976,10 @@
   "iconThemeDark": "Papirus",
   "textRenderType": 0,
   "clipboardClickToPaste": false,
-  "clipboardUseOverlayLayer": false
+  "clipboardUseOverlayLayer": false,
+  "dashOptions": {
+    "weather": {
+      "city": true
+    }
+  }
 }

@@ -3,6 +3,10 @@
 // ============================================================
 
 input {
+    // 让实体电源键交给 systemd-logind 处理；否则 niri 会直接调用普通 suspend
+    // 由 /etc/systemd/logind.conf.d/10-sleep-keys.conf 执行 suspend-then-hibernate
+    disable-power-key-handling
+
     keyboard {
         xkb {
             // 这里可以设置 xkb 的规则(rules)、型号(model)、布局(layout)、变体(variant) 和选项(options)。
