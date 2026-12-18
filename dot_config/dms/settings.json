@@ -981,5 +981,6 @@
     "weather": {
       "city": true
     }
-  }
+  },
+  "notepadAutoSave": true
 }
