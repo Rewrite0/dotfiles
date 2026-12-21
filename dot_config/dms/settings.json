@@ -24,7 +24,6 @@
   "padHours12Hour": false,
   "useFahrenheit": false,
   "windSpeedUnit": "kmh",
-  "syncComponentAnimationSpeeds": true,
   "enableRippleEffects": true,
   "blurEnabled": false,
   "blurForegroundLayers": true,
@@ -354,7 +353,7 @@
         {
           "id": "focusedWindow",
           "enabled": true,
-          "focusedWindowCompactMode": false
+          "focusedWindowShowAppName": true
         }
       ],
       "centerWidgets": [
@@ -378,8 +377,32 @@
           "id": "notepadButton",
           "enabled": true
         },
-        "cpuUsage",
-        "memUsage",
+        {
+          "enabled": true,
+          "id": "sysmon",
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "cpu",
+              "vals": [
+                "usage"
+              ]
+            }
+          ]
+        },
+        {
+          "enabled": true,
+          "id": "sysmon",
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "memory",
+              "vals": [
+                "used"
+              ]
+            }
+          ]
+        },
         "notificationButton",
         {
           "id": "battery",
@@ -546,7 +569,7 @@
         {
           "id": "focusedWindow",
           "enabled": true,
-          "focusedWindowCompactMode": false
+          "focusedWindowShowAppName": true
         }
       ],
       "centerWidgets": [
@@ -566,8 +589,32 @@
       "rightWidgets": [
         "systemTray",
         "clipboard",
-        "cpuUsage",
-        "memUsage",
+        {
+          "enabled": true,
+          "id": "sysmon",
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "cpu",
+              "vals": [
+                "usage"
+              ]
+            }
+          ]
+        },
+        {
+          "enabled": true,
+          "id": "sysmon",
+          "popout": "processes",
+          "metrics": [
+            {
+              "device": "memory",
+              "vals": [
+                "used"
+              ]
+            }
+          ]
+        },
         "notificationButton",
         {
           "id": "battery",
@@ -704,7 +751,7 @@
     }
   },
   "launcherPluginOrder": [],
-  "configVersion": 42,
+  "configVersion": 52,
   "lockScreenWidgetInstances": [
     {
       "id": "lock_clock",
@@ -912,10 +959,12 @@
       "smartAutoHide": false,
       "useOverlayLayer": false,
       "editOnRightClick": false,
+      "showEditWidgetsInContextMenu": true,
       "showOnFullscreen": false,
       "openOnOverview": false,
       "groupByApp": false,
       "separatePinnedAndRunningApps": false,
+      "showRunningApps": true,
       "restoreSpecialWorkspaceOnClick": false,
       "isolateDisplays": false,
       "indicatorStyle": "circle",
@@ -982,5 +1031,7 @@
       "city": true
     }
   },
-  "notepadAutoSave": true
+  "notepadAutoSave": true,
+  "motionDuration": 0,
+  "controlCenterColumns": 8
 }

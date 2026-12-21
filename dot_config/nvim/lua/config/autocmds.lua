@@ -44,7 +44,7 @@ vim.api.nvim_create_autocmd("TextYankPost", {
   desc = "复制时高亮文本",
   -- 短暂高亮刚复制的文本，提供操作反馈。
   callback = function()
-    vim.hl.on_yank()
+    (vim.hl.hl_op or vim.hl.on_yank)()
   end,
 })
 

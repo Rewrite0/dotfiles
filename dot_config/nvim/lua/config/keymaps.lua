@@ -25,7 +25,10 @@ local function move_window_separator(direction, amount)
   end
 end
 
-map("n", "<Esc>", "<cmd>nohlsearch<CR>")
+map("n", "<Esc>", function()
+  vim.cmd.nohlsearch()
+  vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace("nvim.multicursor"), 0, -1)
+end, { desc = "清除搜索高亮与多光标" })
 map("n", "<C-z>", "u", { desc = "撤销" })
 map("i", "<C-z>", "<C-o>u", { desc = "撤销" })
 map("n", ";", ":", { desc = "进入命令行" })
