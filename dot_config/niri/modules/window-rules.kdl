@@ -65,6 +65,7 @@ window-rule {
     // 图片查看器（看图时浮在平铺窗口之上）
     // 用 ^swayimg$ 精确匹配，不影响下面 pin 用的 swayimg-pin
     match app-id=r#"^swayimg$"#
+    match app-id="org.gnome.Loupe"
 
     open-floating true
 }
