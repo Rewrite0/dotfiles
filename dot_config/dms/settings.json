@@ -952,6 +952,7 @@
       "spacing": 4,
       "itemSpacing": 4,
       "margin": 0,
+      "notch": false,
       "bottomGap": 0,
       "transparency": 1,
       "followInterfaceStyle": true,
@@ -1018,7 +1019,7 @@
   "notificationPopupBodyInvokesAction": true,
   "osdWorkspaceEnabled": true,
   "osdKeyboardLayoutEnabled": false,
-  "acPostLockMonitorTimeout": 15,
+  "acPostLockMonitorTimeout": 0,
   "firstDayOfWeek": 1,
   "displayFontFamily": "DM Serif Display",
   "greeterFollowLockScreen": true,
@@ -1033,5 +1034,8 @@
   },
   "notepadAutoSave": true,
   "motionDuration": 0,
-  "controlCenterColumns": 8
+  "controlCenterColumns": 8,
+  "blurBorderEnabled": false,
+  "settingsWindowLayout": "integrated",
+  "floatingWindowSyncGlobal": true
 }

@@ -10,7 +10,7 @@ dux-files-bin
 linuxqq
 wechat
 ttf-twemoji
-wechat-devtools-bin
+wechat-devtools-linux
 google-chrome
 
 wps-office-cn
