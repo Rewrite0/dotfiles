@@ -52,6 +52,13 @@ window-rule {
     default-window-height { proportion 0.6; }
 }
 
+// Winc：主窗口平铺，"设置" 窗口浮动
+window-rule {
+    match app-id="winc" title="^设置$"
+
+    open-floating true
+}
+
 // 以下程序一律以浮动窗口打开
 window-rule {
     // Android 模拟器
