@@ -15,11 +15,15 @@
 .config/gtk-3.0/
 .config/fontconfig/
 .config/mpv/
+.config/swayimg/
 .config/chrome-flags.conf
 .config/electron-flags.conf
+.config/wechat-devtools-linux-flags.conf
 .config/systemd/user/niri.service.wants/
 .config/system-setup/
 .config/environment.d/im.conf
+.local/bin/pin-shot
+.local/share/WeChat_Data/
 .gtkrc-2.0
 .Xresources
 {{ end }}
