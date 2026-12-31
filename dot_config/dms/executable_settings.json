@@ -1019,7 +1019,7 @@
   "notificationPopupBodyInvokesAction": true,
   "osdWorkspaceEnabled": true,
   "osdKeyboardLayoutEnabled": false,
-  "acPostLockMonitorTimeout": 0,
+  "acPostLockMonitorTimeout": 15,
   "firstDayOfWeek": 1,
   "displayFontFamily": "DM Serif Display",
   "greeterFollowLockScreen": true,

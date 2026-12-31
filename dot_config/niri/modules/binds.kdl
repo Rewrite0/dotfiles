@@ -4,10 +4,16 @@
 
 binds {
     // ---- 窗口 ----
-    Mod+Q { close-window; }
+    Mod+Q repeat=false { close-window; }
 
     // Mod+Shift+/?，通常等同于 Mod+?
     Mod+Shift+Slash { show-hotkey-overlay; }
+
+    // 轻点 Mod（TTY 下即 Super）开 Overview。
+    // release 绑定只在按住期间没按别的键时触发，不影响 Mod+X 热键。
+    Mod {
+        release { toggle-overview; }
+    }
 
     // ---- 启动程序与系统操作 ----
     Mod+Return { spawn "kitty"; }                          // 终端
@@ -105,6 +111,10 @@ binds {
     // 将列移动到下一个 / 上一个工作区
     Mod+Ctrl+U         { move-column-to-workspace-down; }
     Mod+Ctrl+I         { move-column-to-workspace-up; }
+
+    // 将列丢进紧邻下方 / 上方的新建工作区
+    Mod+Ctrl+Shift+U         { move-column-to-new-workspace-below; }
+    Mod+Ctrl+Shift+I         { move-column-to-new-workspace-above; }
 
     // 工作区整体下移 / 上移
     Mod+Shift+U         { move-workspace-down; }
@@ -217,6 +227,41 @@ binds {
 
     // 选区截图并贴图（Snipaste 式 pin）：原大小、原位置浮在工作区
     Ctrl+F1 { spawn-sh "$HOME/.local/bin/pin-shot"; }
+
+    // ---- 26.12 新增默认绑定 ----
+    // 整块工作区移动到另一台显示器
+    Super+Shift+Alt+Left  { move-workspace-to-monitor-left; }
+    Super+Shift+Alt+Down  { move-workspace-to-monitor-down; }
+    Super+Shift+Alt+Up    { move-workspace-to-monitor-up; }
+    Super+Shift+Alt+Right { move-workspace-to-monitor-right; }
+    Super+Shift+Alt+H     { move-workspace-to-monitor-left; }
+    Super+Shift+Alt+J     { move-workspace-to-monitor-down; }
+    Super+Shift+Alt+K     { move-workspace-to-monitor-up; }
+    Super+Shift+Alt+L     { move-workspace-to-monitor-right; }
+
+    // 在 layer-shell 面板之间切换键盘焦点
+    Ctrl+Alt+Tab       { focus-panel-next; }
+    Ctrl+Alt+Shift+Tab { focus-panel-previous; }
+
+    // 运行时开关触摸板
+    XF86TouchpadToggle repeat=false { toggle-touchpad; }
+
+    // 动态投屏目标：切换「niri Dynamic Cast Target」流显示的内容
+    Super+Alt+M { set-dynamic-cast-monitor; }
+    Super+Alt+W { set-dynamic-cast-window; }
+    Super+Alt+C { clear-dynamic-cast-target; }
+
+    // 媒体键
+    XF86AudioPlay  allow-when-locked=true { spawn-sh "playerctl play-pause"; }
+    XF86AudioPause allow-when-locked=true { spawn-sh "playerctl play-pause"; }
+    XF86AudioStop  allow-when-locked=true { spawn-sh "playerctl stop"; }
+    XF86AudioPrev  allow-when-locked=true { spawn-sh "playerctl previous"; }
+    XF86AudioNext  allow-when-locked=true { spawn-sh "playerctl next"; }
+
+    // 键盘布局切换：用 release 绑定替代 xkb 的 grp:*_toggle 选项
+    Alt+Shift {
+        release { switch-layout "next"; }
+    }
 
     // ---- 退出与电源 ----
     // quit 会弹出确认框，避免误触退出

@@ -55,6 +55,7 @@ unzip
 fzf
 yazi
 wl-clipboard
+playerctl
 docker
 docker-compose
 zip
