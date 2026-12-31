@@ -9,12 +9,6 @@ binds {
     // Mod+Shift+/?，通常等同于 Mod+?
     Mod+Shift+Slash { show-hotkey-overlay; }
 
-    // 轻点 Mod（TTY 下即 Super）开 Overview。
-    // release 绑定只在按住期间没按别的键时触发，不影响 Mod+X 热键。
-    Mod {
-        release { toggle-overview; }
-    }
-
     // ---- 启动程序与系统操作 ----
     Mod+Return { spawn "kitty"; }                          // 终端
     Mod+B { spawn "google-chrome-stable"; }                // 浏览器
